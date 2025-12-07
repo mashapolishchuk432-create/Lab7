@@ -1,0 +1,14 @@
+{
+  "timestamp": "2025-12-02T21:45:10.605Z",
+  "name": "Настя",
+  "email": "anastya@gmail.com",
+  "answers": {
+    "q1": "Щодня",
+    "q2": "Instagram",
+    "q3": "Ні",
+    "q4": [
+      "Комп’ютер"
+    ],
+    "q5": "nothing"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "timestamp": "2025-12-07T08:46:43.702Z",
+  "name": "Таня",
+  "email": "tatiana667@gmail.com",
+  "answers": {
+    "q1": "Щодня",
+    "q2": "Twitter",
+    "q3": "Ні",
+    "q4": [
+      "Смартфон"
+    ],
+    "q5": "nothing"
+  }
+}

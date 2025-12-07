@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Анкета опитування</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        /* Стилі для повідомлення "Дякуємо!" після AJAX-відправки */
+        .thanks {
+            text-align: center;
+            padding: 50px 60px;
+            border-radius: 20px;
+            background: #e7f4f0; /* Світло-зелений фон */
+            color: #38761d; /* Темно-зелений текст */
+            margin-top: 20px;
+            border: 1px solid #c9e4d0;
+            display: none; /* Приховано за замовчуванням */
+        }
+        .thanks h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        .thanks p {
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+<form id="surveyForm" action="/" method="POST">
+    <h1>Анкета опитування</h1>
+
+
+    <div id="jokeContainer" style="margin-top: 30px; font-size: 1rem; color: #333;">
+        <button id="getJoke">Отримати випадковий жарт</button>
+        <p id="jokeText" style="margin-top: 15px;"></p>
+    </div>
+
+    <script>
+        document.getElementById('getJoke').addEventListener('click', function() {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', '/jokes.txt', true); // Завантажуємо файл жартів
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    const jokes = xhr.responseText.split('\n').filter(line => line.trim() !== '');
+                    const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+                    document.getElementById('jokeText').textContent = randomJoke;
+                } else {
+                    document.getElementById('jokeText').textContent = 'Не вдалося завантажити жарт.';
+                }
+            };
+            xhr.onerror = function() {
+                document.getElementById('jokeText').textContent = 'Помилка мережі при завантаженні жарту.';
+            };
+            xhr.send();
+        });
+    </script>
+
+
+    <label>
+        Ім’я респондента:<br>
+        <input type="text" name="name" required>
+    </label>
+    <br><br>
+
+    <label>
+        Email респондента:<br>
+        <input type="email" name="email" required>
+    </label>
+    <br><br>
+
+    <label>
+        1. Як часто ви користуєтесь інтернетом?<br>
+        <select name="q1" required>
+            <option value="Щодня">Щодня</option>
+            <option value="Кілька разів на тиждень">Кілька разів на тиждень</option>
+            <option value="Рідко">Рідко</option>
+        </select>
+    </label>
+    <br><br>
+
+    <label>
+        2. Який ваш улюблений соціальний додаток?<br>
+        <input type="text" name="q2">
+    </label>
+    <br><br>
+
+    <label>
+        3. Чи відчуваєте ви, що інтернет впливає на вашу продуктивність?<br>
+        <input type="radio" name="q3" value="Так" required> Так
+        <input type="radio" name="q3" value="Ні"> Ні
+    </label>
+    <br><br>
+
+    <label>
+        4. Які пристрої ви використовуєте для доступу до інтернету?<br>
+        <input type="checkbox" name="q4" value="Комп’ютер"> Комп’ютер
+        <input type="checkbox" name="q4" value="Смартфон"> Смартфон
+        <input type="checkbox" name="q4" value="Планшет"> Планшет
+    </label>
+    <br><br>
+
+    <label>
+        5. Ваші коментарі або пропозиції:<br>
+        <textarea name="q5" rows="4" cols="50"></textarea>
+    </label>
+    <br><br>
+
+    <button type="submit">Відправити</button>
+    <p id="errorMessage" style="color: red; display: none; margin-top: 10px;"></p>
+
+</form>
+
+<div id="thanksMessage" class="thanks">
+    <h2>✅ Дякуємо!</h2>
+    <p>Ваша анкета успішно збережена.</p>
+    <p><a href="/">Заповнити ще раз</a></p>
+</div>
+
+<script>
+    document.getElementById('surveyForm').addEventListener('submit', function(event) {
+        // 1. Запобігаємо стандартній відправці форми
+        event.preventDefault();
+
+        const form = event.target;
+        const formData = new FormData(form);
+        const data = {};
+
+        // 2. Формуємо об'єкт з даними форми для JSON, включаючи обробку множинних значень (checkbox)
+        for (const [key, value] of formData.entries()) {
+            if (key === 'q4') {
+                // Спеціальна обробка для q4 (checkbox), оскільки FormData.entries() повертає окремі записи для кожного обраного
+                if (!data[key]) {
+                    data[key] = [];
+                }
+                data[key].push(value);
+            } else {
+                data[key] = value;
+            }
+        }
+
+        // 3. Створюємо та налаштовуємо XMLHttpRequest
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/', true); // Асинхронний POST-запит
+        xhr.setRequestHeader('Content-Type', 'application/json'); // Вказуємо, що надсилаємо JSON
+
+        // 4. Обробник події завантаження
+        xhr.onload = function () {
+            const formElement = document.getElementById('surveyForm');
+            const thanksMessage = document.getElementById('thanksMessage');
+            const errorMessage = document.getElementById('errorMessage');
+
+            if (xhr.status === 200) {
+                // Успішна відповідь: показуємо повідомлення "Дякуємо" та приховуємо форму
+                formElement.style.display = 'none';
+                thanksMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+            } else {
+                // Помилка сервера
+                errorMessage.textContent = 'Помилка відправки анкети. Спробуйте ще раз.';
+                errorMessage.style.display = 'block';
+            }
+        };
+
+        // 5. Обробник помилки мережі
+        xhr.onerror = function() {
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.textContent = 'Помилка мережі. Перевірте з\'єднання.';
+            errorMessage.style.display = 'block';
+        };
+
+        // 6. Надсилаємо дані у форматі JSON
+        xhr.send(JSON.stringify(data));
+    });
+</script>
+</body>
+</html>

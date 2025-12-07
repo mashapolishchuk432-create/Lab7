@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Адмін панель</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f3f3;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .item h3 {
+            margin: 0 0 5px 0;
+        }
+
+        button {
+            padding: 8px 16px;
+            background: #d9534f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #c9302c;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Адмін панель</h1>
+
+<div id="list">Завантаження...</div>
+
+
+<button onclick="startDownload()" id="downloadBtn">Завантажити всі відповіді (JSON)</button>
+
+<script>
+    // 1. Завантаження всіх відповідей
+    async function loadData() {
+        const res = await fetch('/admin/data');
+        const data = await res.json();
+
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+
+        data.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'item';
+            div.id = `item-${item.id}`;
+
+            div.innerHTML = `
+            <b><strong>Ім'я:</strong></b> ${item.name}<br>
+            <b><strong>Email:</strong></b> ${item.email}<br>
+            <b><strong>Користування Інтернетом:</strong></b> ${item.answers.q1}<br>
+            <b><strong>Улюблений додаток:</strong></b> ${item.answers.q2}<br>
+            <b><strong>Вплив на продуктивність:</strong></b> ${item.answers.q3}<br>
+            <b><strong>Пристрої:</strong></b> ${item.answers.q4}<br>
+            <b><strong>Коментарі:</strong></b> ${item.answers.q5}<br><br>
+
+            <button onclick="deleteItem('${item.id}')">Видалити</button>
+        `;
+
+            list.appendChild(div);
+        });
+    }
+
+    async function deleteItem(id) {
+        const ok = confirm("Видалити цю відповідь?");
+        if (!ok) return;
+        await fetch('/admin/delete/' + id, { method: 'DELETE' });
+        location.reload();
+    }
+
+    async function startDownload() {
+        try {
+            // 1. GET-запит на сервер
+            const response = await fetch('/admin/data');
+            const data = await response.json();
+
+            // 2. Перетворюємо JSON у текст
+            const jsonStr = JSON.stringify(data, null, 2);
+
+            // 3. Створюємо тимчасовий "посилання" для завантаження
+            const blob = new Blob([jsonStr], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'surveys.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+        } catch (err) {
+            console.error('Помилка завантаження:', err);
+            alert('Не вдалося завантажити дані');
+        }
+    }
+
+    // старт
+    loadData();
+</script>
+
+</body>
+</html>

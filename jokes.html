@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Жарти через XMLHttpRequest</title>
+</head>
+<body>
+
+<h2>Випадковий жарт:</h2>
+<div id="joke" style="margin-bottom: 10px; font-size: 20px;"></div>
+
+<button onclick="loadJoke()">Отримати жарт</button>
+
+<script>
+    function loadJoke() {
+        var xhttp = new XMLHttpRequest(); // створюємо об'єкт запиту
+
+        xhttp.onreadystatechange = function() {
+            // коли запит завершився (readyState = 4) і сервер відповів успішно (status = 200)
+            if (this.readyState === 4 && this.status === 200) {
+
+                // розбити текст файлу на масив рядків
+                let jokes = this.responseText.split("\n");
+
+                // обрати випадковий рядок
+                let randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+
+                // вивести жарт на сторінку
+                document.getElementById("joke").innerHTML = randomJoke;
+            }
+        };
+
+        xhttp.open("GET", "jokes.txt", true); // готуємо GET-запит на jokes.txt
+        xhttp.send();                         // надсилаємо запит
+    }
+</script>
+
+</body>
+</html>
